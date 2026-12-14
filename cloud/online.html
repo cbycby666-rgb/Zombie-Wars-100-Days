@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>尸城争霸 · 百日危机</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 10%,#152638,transparent 60%),#090f16;color:#ebf3fc;font:14px/1.6 system-ui,"Microsoft Yahei",sans-serif}main{width:min(1000px,94%);margin:auto;padding:20px 0}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}h1{margin:0;font-size:26px;letter-spacing:3px}small,label{color:#99acbf;font-size:12px;letter-spacing:1px}b,strong,time{font-family:Consolas,monospace}strong{font-size:25px}time{font-size:22px;color:#dfef92}section{display:grid;grid-template-columns:1fr 320px;gap:22px;margin:16px 0}article,.frame{border:1px solid #304052;background:#101923;border-radius:14px;padding:16px;margin-bottom:12px}canvas{width:100%;display:block}#map{cursor:crosshair;touch-action:none}.frame{padding:9px;align-self:start}.frame .row{padding:4px 6px 10px}.blue{color:#6abbff}.red{color:#ff8075}#bar{background:#f35e59;height:6px;margin:9px 0 15px;border-radius:5px;overflow:hidden}#share{height:100%;background:#58b4ff}button{background:#1c2b3a;border:1px solid #354657;color:inherit;font:inherit;cursor:pointer;border-radius:9px;padding:10px 13px;width:100%;margin:4px 0}button:hover,.sel{border-color:#def493;background:#253332}.main{background:#d7f783;color:#17210c;font-weight:bold}.main:hover{background:#eeffba}button:disabled{opacity:.45;cursor:default}h2{font-size:18px;margin:0 0 10px}p{margin:8px 0}#log{min-height:48px}#reset{width:auto;background:none;padding:5px 10px}summary{cursor:pointer}details{color:#b0c1d2}#chart{margin-top:12px}#error{color:#ff907e}@media(max-width:760px){section{display:block}main{padding-top:10px}h1{font-size:20px}article{padding:10px}#skills{display:flex;gap:4px}#skills button{padding:6px 2px;display:block}#skills small{display:block}.frame{margin-bottom:6px}header small{display:none}}
+[hidden]{display:none!important}input{padding:12px;width:100%;background:#0a131c;border:1px solid #415364;border-radius:8px;color:white;font-size:16px;margin:5px 0}#roomid{color:#d7f783}#players{overflow-wrap:anywhere}#copy{width:auto}#room{padding-top:10px}@media(max-width:760px){main:has(#lobby:not([hidden])) section{display:flex;flex-direction:column-reverse}.frame{width:100%}}</style>
+<main>
+<header><div><small>QUARANTINE  /  100 DAYS</small><h1>尸城争霸 · 百日危机</h1></div><b id="day"></b><button id="reset" hidden>退出</button></header>
+<div id="room" hidden><div class="row"><strong id="roomid"></strong><button id="copy" onclick="invite()">复制邀请链接</button></div><div id="players"></div></div><div id="error"></div>
+<section>
+<div class="frame"><div class="row"><label>城市全图　100 × 100</label><small>暗格 建筑　亮边 护盾</small></div><canvas id="map" width="800" height="800"></canvas></div>
+<aside>
+<article>
+<div class="row"><span class="blue">● 人类 <strong id="blue"></strong></span><span class="red"><strong id="red"></strong> 丧尸 ●</span></div>
+<div id="bar"><div id="share"></div></div>
+<div class="row"><small id="percent"></small><small id="engine"></small></div>
+</article>
+<article id="lobby"><h2>双人对战</h2><input id="nickname" maxlength="12" placeholder="你的昵称（可选）"><button class="main" onclick="enter('create')">创建房间</button><input inputmode="numeric" id="number" maxlength="6" placeholder="朋友发来的六位房间号"><button onclick="enter('join')">加入房间</button><small>房主指挥人类，加入者指挥丧尸。</small></article><article id="action" hidden></article>
+<article><div class="row"><label>战况播报</label><small id="delta"></small></div><div id="log"></div><canvas id="chart" width="550" height="120"></canvas><small>领地占比走势 · 第 0 至 100 天</small></article>
+<details><summary>游戏规则</summary><p>先选技能，再点地图并确认。双方同时结算，超时跳过。能量初始 30，每天补 10，上限 60。</p><p>护盾保护己方三次结算。转化技能重叠处抵消。每次结算后，八邻域至少有五个敌人的无盾居民倒戈。建筑不参与计分。第 100 天人数多者获胜。</p><p>同一标签页刷新可重连。断线期间倒计时继续。服务重启或房间无人访问 15 分钟后对局会清空。</p></details>
+</aside></section></main>
+<script src="online.js"></script></html>

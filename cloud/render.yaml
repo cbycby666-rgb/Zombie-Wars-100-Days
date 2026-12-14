@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: zombie-wars
+    runtime: node
+    rootDir: cloud
+    region: singapore
+    plan: free
+    buildCommand: node --check cloud.cjs
+    startCommand: node cloud.cjs
+    healthCheckPath: /health
