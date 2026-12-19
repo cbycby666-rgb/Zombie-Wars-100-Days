@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>暮色镇 · 百日围城</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 30% 20%,#233045,transparent 70%),#101423;color:#f9efdd;font:14px/1.5 "Microsoft YaHei",sans-serif;min-height:100vh}main{width:min(1360px,96%,calc(155vh + 90px));margin:auto;padding:16px 0}
+header,.row,nav,footer,.team,.meter,.meta{display:flex;align-items:center;gap:10px}header,footer,.row,.meta{justify-content:space-between}header{margin-bottom:14px}h1,h2,p{margin:0}h1{font-size:26px;letter-spacing:3px;line-height:1.1;text-shadow:0 3px #060715}h1 small{font-size:13px;color:#fcca75;letter-spacing:4px}button,select{font:inherit;font-weight:bold;cursor:pointer;background:#29334b;color:#f2ead7;padding:8px 14px;border:1px solid #485572;border-radius:6px;box-shadow:0 3px #090e1d,inset 0 2px #ffffff0b}button:hover,select:hover{filter:brightness(1.19)}button:active{transform:translateY(2px)}button:disabled{opacity:.46;cursor:default}canvas{image-rendering:pixelated}nav{flex-wrap:wrap}#crest{width:44px;height:44px}.board{background:#131b2c;border:2px solid #4d5367;box-shadow:0 6px #090e1a;overflow:hidden;border-radius:10px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:16px}.hud{display:grid;grid-template-columns:1fr 154px 1fr;align-items:center;background:linear-gradient(100deg,#203c51,#171e30 47%,#171e30 53%,#263e37);padding:10px 16px;border-bottom:3px solid #0f1524}.team{color:#86deff;font-weight:bold;font-size:16px}.team canvas{width:50px}.team.z{justify-content:flex-end;color:#b9ed7a}.num{font:bold 30px monospace;color:#fff5dd}.day{text-align:center;color:#ffda89;letter-spacing:2px}.day b{font:bold 23px monospace}.meter{height:7px;margin:0;gap:3px;background:#101624}.meter i{height:100%;background:#66d4fa}.meter i+i{background:#addf72;flex:1}
+#scene{width:100%;position:relative;background:#263e43}#map{width:100%;display:block;cursor:crosshair;touch-action:manipulation}#message{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);background:#11172deb;color:#ffe097;padding:7px 16px;border:1px solid #b79b66;border-radius:5px;pointer-events:none;white-space:nowrap}#message:empty{display:none}
+footer{padding:12px 14px;flex-wrap:wrap;font-size:13px;color:#c3cce0}footer b{color:#ffce77}.panel{background:#1b2437;border:1px solid #39455e;border-radius:10px;padding:16px;box-shadow:0 4px #0b1020;display:flex;flex-direction:column;gap:12px}h2{font-size:17px;letter-spacing:2px}#side{color:#8ce4ff}.gold,#power{color:#ffce76}#energy{height:9px;background:#101627;border-radius:2px;overflow:hidden}#energy i{display:block;height:100%;background:repeating-linear-gradient(90deg,#ffcf67 0 calc(16.666% - 2px),#263042 calc(16.666% - 2px) 16.666%)}#skills{display:grid;gap:9px}.skill{display:flex;align-items:center;gap:10px;padding:10px;text-align:left;width:100%;font-size:15px}.skill canvas{width:40px}.skill small,small,.sub{font-weight:normal;color:#b5bfd4;font-size:12px}.skill small{display:block;margin-top:2px}.skill.active{background:#3b3a39;border-color:#ffd780;box-shadow:inset 3px 0 #ffd780,0 2px #0f1423}.skill b{margin-left:auto;font: bold 15px monospace;color:#ffd780}#hint{color:#ced6e7;min-height:42px;font-size:13px}.actions{margin-top:auto;display:grid;gap:10px}.primary{background:#ffcd72;border-color:#ffe6a7;box-shadow:0 4px #a76637;color:#342334;padding:11px;font-size:16px}.meta{margin-top:14px;color:#bdc9dd;flex-wrap:wrap}.meta span{display:flex;align-items:center;gap:5px}.meta canvas{width:26px}.key{font:bold 13px monospace}.btns{display:flex;gap:8px}.btns button{flex:1;padding:7px 3px;font-size:13px}dialog{background:#1b253a;color:#f6eddb;border:2px solid #677187;max-width:min(92vw,480px);border-radius:12px;padding:24px}dialog::backdrop{background:#070d1cc7}dialog p{margin:12px 0}dialog button{margin:6px 5px 0 0}dialog strong{color:#ffcf75}#timer{font:13px monospace;color:#cdd3e4}#log{flex:1;text-align:right}#winner{font-size:22px;color:#ffd780}
+@media(max-width:960px){.layout{grid-template-columns:1fr}.panel{gap:10px;padding:12px}#skills{grid-template-columns:1fr 1fr}.actions{display:flex}.actions>*{flex:1}#hint{min-height:0}header{flex-wrap:wrap}main{padding:10px 0}.meta{font-size:12px}.hud{grid-template-columns:1fr 98px 1fr;padding:5px}.team{gap:4px;font-size:13px}.team canvas{width:30px}.num{font-size:21px}.day b{font-size:18px}.day{letter-spacing:0}.skill{gap:5px;font-size:13px;padding:6px}.skill small{font-size:11px}.skill canvas{width:28px}footer{font-size:12px;padding:7px}.meta span:last-child{display:none}nav{gap:6px}nav button,select{padding:5px 9px}#message{font-size:12px}.primary{padding:8px;font-size:14px}h1{font-size:22px}}
+</style>
+<main>
+<header><div class="row"><canvas id="crest"></canvas><h1>暮色镇 <small>百日围城</small></h1></div><nav><select id="mode" aria-label="对战模式"><option value="0">单人 · 人类</option><option value="1">单人 · 丧尸</option><option value="2">局域网 · 双人</option></select><button id="rules">玩法说明</button><button id="sound">音效 关</button><button id="reset">新对局</button></nav></header>
+<div class="layout"><div class="board">
+<div class="hud"><div class="team"><canvas id="human"></canvas>人类 <span id="h" class="num"></span></div><div class="day">第 <b id="day">01</b> 天<div id="timer"> / 100</div></div><div class="team z"><span id="z" class="num"></span> 丧尸<canvas id="zombie"></canvas></div></div>
+<div class="meter"><i id="ratio"></i><i></i></div>
+<div id="scene"><canvas id="map" width="960" height="576" aria-label="暮色镇战场"></canvas><div id="message" role="status"></div></div>
+<footer><span>勇士 <b id="knights">0</b>　驻守 <b id="rest">0</b></span><span id="log">镇上的灯亮了，守住最后的街区。</span></footer></div>
+<aside class="panel">
+<div class="row"><h2>行动指令</h2><b id="side"></b></div>
+<div><div class="row"><span class="gold">◆ 行动能量</span><b id="power"></b></div><div id="energy"><i id="fill"></i></div></div>
+<div id="skills"></div><p id="hint"></p>
+<div class="actions"><button id="go" class="primary">结束本轮</button><div class="btns"><button id="auto">▷ 自动演变</button><button id="speed">1× 速度</button></div></div></aside></div>
+<div class="meta"><span><canvas id="a"></canvas>幸存者</span><span><canvas id="b"></canvas>丧尸</span><span><canvas id="c"></canvas>勇士</span><span><canvas id="d"></canvas>房屋周围 8 格安全区</span><span>连续驻守 3 轮进化　 ·　 每轮恢复 8 能量</span></div>
+</main>
+<dialog id="help"><h2>暮色镇生存手册</h2>
+<p><strong>01　选指令，再点地图</strong><br>每轮可指挥一个角色，或投掷一种技能。按「执行」结算。空过也会自动移动、交战和恢复能量。自动演变时可以随时暂停。</p>
+<p><strong>02　移动与避难</strong><br>选择行军，点己方角色再点目的地。指令会延续至抵达或 36 轮。每轮最多移动一格，房屋不可穿过。未指挥的人会游走，丧尸追击人类，勇士追击丧尸。</p>
+<p><strong>03　进化与战斗</strong><br>房屋周围的金色区域能阻止感染。普通人停留满 3 轮变成勇士。勇士先斩杀相邻一只丧尸，剩余每只丧尸至多感染相邻一人。勇士离开安全区也会被感染。</p>
+<p><strong>04　施法与胜负</strong><br>先施法再移动，最后战斗。双方转化技能重叠的区域抵消。护盾含当前轮，可挡转化和攻击。每 10 天双方各有 2 名援军，最后一天除外。阵营暂时归零仍能靠药水翻盘。第 100 天按场上人数决胜，勇士计入人类。</p><button class="primary" onclick="this.parentNode.close()">返回镇上</button></dialog>
+<dialog id="result"><h2 id="winner"></h2><p id="final"></p><button id="again" class="primary">再来一局</button><button onclick="this.parentNode.close()">查看战场</button></dialog>
+<dialog id="lan"><h2>局域网双人</h2><p id="joinText"></p><button id="host">创建 · 人类</button><button id="guest">加入 · 丧尸</button><button id="back">取消</button></dialog>
+<script>
+'use strict'
+const FogCity=(()=>{
+ const W=30,H=18,prices=[0,15,20,30],radius=[0,2,2,3]
+ const homes=[[4,4],[5,13],[10,8],[13,3],[16,5],[13,8],[16,10],[13,13],[16,15],[19,9],[24,4],[25,13]]
+ const dist=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y))
+ const house=(x,y)=>homes.some(([a,b])=>x===a&&y===b)
+ const safe=(x,y)=>homes.some(([a,b])=>Math.max(Math.abs(a-x),Math.abs(b-y))<=1)
+ const valid=(x,y)=>Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&x<W&&y>=0&&y<H
+ const side=u=>u.kind===2?1:0
+ const counts=g=>[0,1,2,3].map(k=>g.units.filter(u=>u.kind===k).length)
+ const score=g=>{let c=counts(g);return [c[1]+c[3],c[2]]}
+ function random(g){g.seed=g.seed*16807%2147483647;return g.seed/2147483647}
+ function create(seed=2026){
+  let g={seed,day:0,energy:[40,40],units:[],events:[],summary:[0,0,0,0],end:false}
+  for(let i=0;i<34;i++){
+   let x,y
+   do{x=1+Math.floor(random(g)*13);y=1+Math.floor(random(g)*16)}
+   while([x,29-x].some(a=>house(a,y)||g.units.some(u=>u.x===a&&u.y===y)))
+   for(let s=0;s<2;s++)g.units.push({id:2*i+s,x:s?29-x:x,y,kind:s+1,guard:0,rest:0,goal:null})
+  }
+  return g
+ }
+ function allowed(g,s,m){
+  return m&&valid(m.x,m.y)&&Number.isInteger(m.k)&&m.k>=0&&m.k<=3&&g.energy[s]>=prices[m.k]&&
+    (m.id==null||(!m.k&&!house(m.x,m.y)&&g.units.some(u=>u.id===m.id&&side(u)===s)))
+ }
+ const skip=()=>({x:0,y:0,k:0})
+ const inside=(u,m)=>(u.x-m.x)**2+(u.y-m.y)**2<=radius[m.k]**2
+ function ai(g,s){
+  let best=skip(),value=0
+  for(let u of g.units){
+   if(side(u)===s)continue
+   for(let k of [1,3]){
+    let m={k,x:u.x,y:u.y}
+    if(prices[k]>g.energy[s])continue
+    let v=g.units.filter(t=>side(t)!==s&&!t.guard&&(!s||!safe(t.x,t.y))&&inside(t,m)).length-(k===3?1.5:0)
+    if(v>value){best=m;value=v}
+   }
+  }
+  return g.day%3===1||value>=5?best:skip()
+ }
+ function change(u,k){u.kind=k;u.rest=0;u.guard=0;u.goal=null}
+ function advance(g,orders){
+  if(g.end)return
+  const moves=[0,1].map(s=>allowed(g,s,orders[s])?orders[s]:skip())
+  g.day++;g.events=[];g.summary=[0,0,0,0]
+  const event=(u,type)=>g.events.push({x:u.x,y:u.y,type})
+  moves.forEach((m,s)=>{
+   g.energy[s]=Math.min(60,g.energy[s]-prices[m.k]+8)
+   if(m.id!=null)g.units.find(u=>u.id===m.id).goal={x:m.x,y:m.y,ttl:36}
+  })
+  for(const u of g.units){
+   const s=side(u),own=moves[s],foe=moves[1-s]
+   if(own.k===2&&inside(u,own))u.guard=3
+   if(u.guard||!foe.k||foe.k===2||!inside(u,foe)||(!s&&safe(u.x,u.y)))continue
+   if(own.k&&own.k!==2&&inside(u,own))continue
+   change(u,s?1:2);g.summary[s?0:1]++
+  }
+  // 距离场绕过房屋，目标点被占用时允许在旁边等待。
+  const fields=new Map()
+  function field(p){
+   const key=p.y*W+p.x
+   if(fields.has(key))return fields.get(key)
+   let d=new Int16Array(W*H).fill(999),q=[key];d[key]=0
+   for(let i=0;i<q.length;i++){
+    let n=q[i],x=n%W,y=Math.floor(n/W)
+    for(let [a,b] of [[x-1,y],[x+1,y],[x,y-1],[x,y+1]]){
+     let j=b*W+a
+     if(valid(a,b)&&!house(a,b)&&d[j]===999){d[j]=d[n]+1;q.push(j)}
+    }
+   }
+   fields.set(key,d);return d
+  }
+  let taken=new Set(g.units.map(u=>u.y*W+u.x))
+  const order=g.units.slice()
+  for(let i=order.length-1;i>0;i--){let j=Math.floor(random(g)*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+  for(let u of order){
+   if(u.goal&&(!u.goal.ttl--||!dist(u,u.goal)))u.goal=null
+   if(!u.goal&&u.kind===1&&safe(u.x,u.y))continue
+   let target=u.goal
+   if(!target&&u.kind!==1){
+    let near=100
+    for(let t of order)if(side(t)!==side(u)&&(u.kind===3||!safe(t.x,t.y))&&dist(u,t)<near){near=dist(u,t);target=t}
+    if(near===1)continue
+   }
+   const d=u.goal?field(u.goal):null
+   let best=Infinity,choice
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+    let x=u.x+dx,y=u.y+dy,j=y*W+x
+    if(!valid(x,y)||house(x,y)||((dx||dy)&&taken.has(j)))continue
+    let v=random(g)
+    if(d)v+=d[j]
+    else if(target)v+=Math.hypot(x-target.x,y-target.y)
+    else if(u.kind===1)v+=safe(x,y)?-.38:0
+    if(v<best){best=v;choice={x,y}}
+   }
+   taken.delete(u.y*W+u.x);Object.assign(u,choice);taken.add(u.y*W+u.x)
+   if(u.goal&&!dist(u,u.goal))u.goal=null
+  }
+  for(let u of order)if(u.kind===1){
+   u.rest=safe(u.x,u.y)?u.rest+1:0
+   if(u.rest>=3){u.kind=3;u.rest=0;event(u,'up');g.summary[2]++}
+  }
+  // 勇士先斩击。锁定各自一个目标，新感染者下一轮才能攻击。
+  const dead=new Set(),bitten=new Set()
+  for(let u of order)if(u.kind===3){
+   let z=order.find(v=>v.kind===2&&!v.guard&&!dead.has(v)&&dist(u,v)<=1)
+   if(z){dead.add(z);event(z,'kill');g.summary[3]++}
+  }
+  for(let z of order)if(z.kind===2&&!dead.has(z)){
+   let t=order.find(v=>side(v)===0&&!v.guard&&!safe(v.x,v.y)&&!bitten.has(v)&&dist(z,v)<=1)
+   if(t)bitten.add(t)
+  }
+  for(let t of bitten){change(t,2);event(t,'bite');g.summary[1]++}
+  g.units=g.units.filter(u=>!dead.has(u))
+  for(let u of g.units)if(u.guard)u.guard--
+  // 百日战局中，人数暂时归零的一方仍能用技能夺回角色。
+  // 每十天从左右两侧各补充两名单位，避免长局因斩杀而失去目标。
+  if(g.day%10===0&&g.day<100){
+   for(let s=0;s<2;s++)for(let j=0;j<2;j++){
+    let x=s?W-2:1,y=j?14:3
+    for(let tries=0;tries<H;tries++,y=(y+1)%H){
+     if(g.units.some(u=>u.x===x&&u.y===y))continue
+     g.units.push({id:100+g.day*4+s*2+j,x,y,kind:1+s,guard:0,rest:0,goal:null});break
+    }
+   }
+  }
+  g.last=moves;g.end=g.day>=100
+ }
+ return {create,advance,score,counts,ai,side,allowed,skip,safe,house,homes,W,H,prices,radius}
+})()
+if(typeof module!=='undefined')module.exports=FogCity
+
+</script><script>
+'use strict'
+const TownArt=(()=>{
+ const C=FogCity,$=id=>document.getElementById(id),map=$('map'),ctx=map.getContext('2d')
+ const cloth=['','#57bfff','#9ad269','#ffc054'],ink='#11192b'
+ function rect(c,x,y,w,h,color){c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h)}
+ function sprite(c,lines,palette,x,y,size=2){
+  lines.forEach((r,j)=>[...r].forEach((k,i)=>{if(palette[k])rect(c,x+i*size,y+j*size,size,size,palette[k])}))
+ }
+ const characters=[null,[
+ '...######....','..#CCCCCC#...','.#CwwCCCCB#..','.#CCBBBBBBB#.','.#BBhhhhhh#..','.#BhsssssS#..','.#BhsksskS#..','..#hsSSSS#...','..#rrwrrr#...','.#CBCCCBC#...','.#s#CCwCBs#..','..##BBBb##...','...#bb#bb#...','...###.###...'],[
+ '....#..#.....','...######....','..#CCCCCC#...','.#CwCCBBBC#..','.#CCCCCCCB#..','.#CkkCCkkB#..','.#CrkCCrkB#..','..#BCBBCCB#..','...#kkwkk#...','..#hrrrrh##..','.#BCrrBhBCC#.','..##hhhB###..','...#h#.h#....','..###.###....'],[
+ '...#rr##.....','..#rrr#....w.','..#BBBB#..ww.','.#BwwCCB#.ww.','.#CwCCCBB#ww.','.#BkkkkkB#wC.','.#BkwkkwB#wC.','..#BCCC#.#C#.','.#rrwrrr#hwh#','.#BCwwCB#s#..','.#ChCwhBB#...','..#hBBBB#....','..#bb##bb#...','..###..###...']]
+ function person(c,k,x,y,flip=false,walk=0){
+  c.save();c.translate(Math.round(x),Math.round(y))
+  if(flip)c.scale(-1,1)
+  const p={'#':ink,C:cloth[k],B:['','#3170ad','#579158','#a56c43'][k],h:k===2?'#58445e':'#623947',b:'#67546b',r:k===2?'#ee6971':'#ff704d',w:'#fff4cc',k:'#192037',s:'#ffd39b',S:'#e69464'}
+  sprite(c,characters[k],p,-13,-15+walk)
+  c.restore()
+ }
+ function cottage(c,x,y,k){
+  const roof=['#bb5545','#5069a1','#478481'][k%3],sun=['#ff9663','#94b0d6','#7ec6ae'][k%3]
+  c.save();c.translate(x,y)
+  const r=(x,y,w,h,a)=>rect(c,x,y,w,h,a)
+  r(-16,-12,32,27,ink);r(-14,-8,28,20,'#a77555');r(-13,-6,26,15,'#e6b67b')
+  r(6,-25,7,13,ink);r(8,-23,3,10,'#a36959')
+  for(let i=0;i<7;i++){
+   let w=5+2*i,Y=-24+i*3
+   r(-w-2,Y-2,2*w+4,6,ink);r(-w,Y-1,w*2,4,roof);r(-w,Y-1,3,3,sun)
+   if(i%2)r(-w+3,Y,2*w-6,1,sun)
+  }
+  r(-18,-5,36,3,'#512f3e');r(-4,0,9,13,'#513340');r(-2,1,5,11,'#8f5440');r(1,6,2,2,'#ffe19d')
+  for(let i of [-12,6]){r(i,-2,7,9,'#654239');r(i+1,0,5,5,'#ffe896');r(i+3,0,1,5,'#e1904f')}
+  r(-6,12,13,2,'#cab39b');r(-3,-16,7,7,'#763f38');r(-2,-15,5,5,'#ffd56c')
+  c.restore()
+ }
+ function icon(canvas,k){
+  canvas.width=canvas.height=36
+  let c=canvas.getContext('2d')
+  if(typeof k==='number'){if(k)person(c,k,18,19,k===2);else{c.save();c.translate(18,22);c.scale(.86,.86);cottage(c,0,0,0);c.restore()}return}
+  let [type,s]=k
+  let a=s?'#b6ea68':'#59d7fb',b=s?'#619a38':'#2782c9'
+  if(type===3){a=s?'#eb8efd':'#ffb667';b=s?'#a449ce':'#ed6846'}
+  let p={'#':ink,w:'#fffbd4',a,b,c:'#94a5c5',d:'#495d81',o:'#bd7956'}
+  let lines=type===0?['.......ww......','.......ww......','.......ww......','......waaw.....','.....waaaaw....','....waabbaaw...','...waab..baaw..','..waab....baaw.','.waab..ww..baaw','..bb..waaw..bb.','.....waaaaw....','....waabbaaw...','...waab..baaw..','..wab......baw.']:
+  type===2?['......www......','....wwaaaww....','..wwaaaaaaaww..','.wwaabbbbbaaww.','.waabbbaabbbaaw','.waabbaaaabbaaw','.waabbaaabbaaw.','..waabbabbbaaw.','..waabbbbbaaw..','...waabbbaaw...','....waabaaw....','.....waaaw.....','......waw......','.......w.......']:
+  ['.....#####.....','.....#ooo#.....','....#wwccc#....','....##wcw##....','.....#w.c#.....','....#wc.cc#....','...#wc...cc#...','..#waaawaaac#..','.#wawaaaaaabc#.','.#wawaaaabbbc#.','.#waaaaabbbbc#.','..#waabbbbbc#..','...#ccbbbbc#...','....#######....']
+  sprite(c,lines,p,3,4)
+  if(type===3){rect(c,27,2,2,10,a);rect(c,23,6,10,2,a);rect(c,1,12,4,4,'#fffbd4')}
+ }
+ for(let [id,k] of Object.entries({crest:0,human:1,zombie:2,a:1,b:2,c:3,d:0}))icon($(id),k)
+ let seed=15
+ const rnd=()=>((seed=seed*16807%2147483647)/2147483647)
+ const bg=document.createElement('canvas');bg.width=960;bg.height=576
+ const c=bg.getContext('2d')
+ function glow(c,x,y,r,color){
+  const g=c.createRadialGradient(x,y,0,x,y,r)
+  g.addColorStop(0,color);g.addColorStop(1,'transparent');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)
+ }
+ function pine(x,y,s){
+  const r=(dx,dy,w,h,col)=>rect(c,x+dx*s,y+dy*s,w*s,h*s,col)
+  r(-2,-4,4,7,'#453447');r(-6,-2,12,2,'#122739')
+  for(let j=0;j<3;j++)for(let i=0;i<4;i++){
+   let w=i*2+2-j,h=-9-j*5+i*2
+   r(-w-1,h,w*2+2,3,'#102634');r(-w,h,w*2,2,['#155052','#267064','#41856b'][j]);r(-w,h,w,1,'#54946e')
+  }
+ }
+ for(let y=0;y<576;y+=8)for(let x=0;x<960;x+=8){
+  let road=Math.abs(y+4-288)<22||Math.abs(x+4-480)<22||[240,720].some(a=>Math.abs(x+4-a)<13)||[80,496].some(a=>Math.abs(y+4-a)<12)
+  let col=road?['#49505c','#4b535f','#474f59']:x<480?['#264c4c','#294d4b','#284e50']:['#384c43','#364942','#334a43']
+  rect(c,x,y,8,8,col[Math.floor(rnd()*3)])
+  if(rnd()<.17)rect(c,x,y,4,2,road?'#626674':'#507462')
+  if(!road&&rnd()<.035){
+   rect(c,x,y,2,5,'#6c996d');rect(c,x+3,y+2,2,3,'#50876b')
+   if(rnd()<.2)rect(c,x,y,3,2,'#edc77a')
+  }
+ }
+ for(let i=0;i<960;i+=32)rect(c,i,287,15,2,'#ad9662')
+ for(let i=0;i<576;i+=32)rect(c,479,i,2,15,'#ad9662')
+ for(let x=0;x<960;x+=16){pine(x,18+rnd()*14,1.6);pine(x,592+rnd()*8,1.6)}
+ for(let y=18;y<590;y+=22){pine(2,y,1.6);pine(958,y,1.6)}
+ for(let y=0;y<C.H;y++)for(let x=0;x<C.W;x++)if(C.safe(x,y)){
+  rect(c,x*32,y*32,32,32,'#ffbf471b')
+  for(let [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])if(!C.safe(x+dx,y+dy)){
+   for(let i=2;i<32;i+=8)rect(c,x*32+(dx?(dx<0?0:30):i),y*32+(dy?(dy<0?0:30):i),dx?2:5,dy?2:5,'#d5af5e')
+  }
+ }
+ for(let [i,[x,y]] of C.homes.entries()){
+  glow(c,x*32+16,y*32+16,54,'#ffac394d');cottage(c,x*32+16,y*32+18,i)
+ }
+ for(let x of [60,225,365,595,735,898])for(let y of [269,319]){
+  rect(c,x,y-17,3,19,ink);rect(c,x-3,y-21,9,10,ink);rect(c,x-1,y-19,5,6,'#ffe397');glow(c,x+1,y-15,30,'#ffb84799')
+ }
+ const mid=x=>x*32+16
+ function circle(x,y,r,col,fill=false,w=2){
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2)
+  if(fill){ctx.fillStyle=col;ctx.fill()}else{ctx.lineWidth=w;ctx.strokeStyle=col;ctx.stroke()}
+ }
+ function line(x,y,a,b,col){
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.strokeStyle=col;ctx.lineWidth=2;ctx.stroke()
+ }
+ function draw(g,old,age,t,s,order,hover,skill,unit){
+  ctx.drawImage(bg,0,0)
+  for(let [i,[x,y]] of C.homes.entries()){
+   let v=(t/85+i*6)%24
+   rect(ctx,mid(x)+8+Math.sin(v/5)*4,mid(y)-23-v,5,5,'rgba(209,211,195,'+(.36-v*.014)+')')
+  }
+  let p=Math.max(0,Math.min(1,(age-270)/390));p=p*p*(3-2*p)
+  for(let u of g.units){
+   let prev=old?.get(u.id)||u
+   let x=mid(prev.x+(u.x-prev.x)*p),y=mid(prev.y+(u.y-prev.y)*p)
+   if(u.id===unit||u.id===order?.id){
+    circle(x,y,17,'#ffdf86',false,3)
+    let dest=order?.id===u.id?order:hover
+    if(dest){ctx.setLineDash([5,5]);line(x,y,mid(dest.x),mid(dest.y),'#ffe195');ctx.setLineDash([])}
+   }else if(u.goal&&C.side(u)===s){rect(ctx,x-2,y-19,5,4,'#ffdc7e')}
+   rect(ctx,x-11,y+9,23,5,'#0b17297d')
+   let k=age<285?prev.kind:u.kind
+   person(ctx,k,x,y,u.x<prev.x||u.x===prev.x&&k===2,(p>0&&p<1)?-Math.abs(Math.sin(p*7))*3:Math.floor((t/500+u.id*.27)%2))
+   if(u.guard)circle(x,y,16,'#a9f1ff',false)
+   if(u.rest)for(let j=0;j<3;j++)rect(ctx,x-8+j*6,y-18,5,3,j<u.rest?'#ffd579':'#2d2a35')
+  }
+  let aim=order||hover
+  if(aim){
+   let k=order?order.k:skill,x=mid(aim.x),y=mid(aim.y)
+   if(k){
+    let r=C.radius[k],col=s?'#c5f867':'#86e4ff'
+    for(let dx=-r;dx<=r;dx++)for(let dy=-r;dy<=r;dy++)if(dx*dx+dy*dy<=r*r)rect(ctx,x+dx*32-16,y+dy*32-16,32,32,col+'36')
+    circle(x,y,r*32+10,col)
+   }
+   ctx.lineWidth=2;ctx.strokeStyle='#ffe8a6';ctx.strokeRect(x-15,y-15,30,30)
+  }
+  if(age<1100){
+   g.last?.forEach((m,i)=>{
+    if(!m.k)return
+    let x=mid(m.x),y=mid(m.y),col=m.k===2?'#ffe69e':i?'#c3ff52':'#68e9ff'
+    if(age<270){
+     let a=age/270,dx=(i?1:-1)*(1-a)*135,dy=-110*(1-a)-75*Math.sin(a*Math.PI)
+     glow(ctx,x+dx,y+dy,34,col);rect(ctx,x+dx-6,y+dy-6,12,12,col);rect(ctx,x+dx-3,y+dy-11,6,5,'#fff8d8')
+    }else{
+     let a=(age-270)/830,r=C.radius[m.k]*32+12
+     ctx.globalAlpha=1-a;glow(ctx,x,y,r*1.4,col);circle(x,y,r*Math.sqrt(a),col,false,5);circle(x,y,r*a,'#fffbd5')
+     for(let j=0;j<34;j++){
+      let d=r*a*(.7+j%6*.12)
+      rect(ctx,x+Math.cos(j*2.4)*d,y+Math.sin(j*2.4)*d-20*Math.sin(a*Math.PI),5,5,j%3?col:'#fff')
+     }ctx.globalAlpha=1
+    }
+   })
+   if(age>520)for(let f of g.events){
+    let a=(age-520)/580,x=mid(f.x),y=mid(f.y),col=f.type==='up'?'#ffda58':f.type==='kill'?'#ff9575':'#c2ff71'
+    ctx.globalAlpha=1-a
+    if(f.type==='up'){glow(ctx,x,y,33,col);rect(ctx,x-2,y-32-22*a,4,15,col);rect(ctx,x-7,y-27-22*a,14,4,col)}
+    else{line(x-13,y+13,x+13,y-13,col);line(x-11,y-11,x+11,y+11,col)}
+    for(let j=0;j<9;j++)rect(ctx,x+24*a*Math.cos(j*3.8),y+24*a*Math.sin(j*3.8),4,4,col)
+    ctx.globalAlpha=1
+   }
+  }
+ }
+ return {draw,icon}
+})()
+
+</script><script>
+'use strict'
+;(()=>{
+const C=FogCity,$=id=>document.getElementById(id),map=$('map')
+let g=C.create(),s=0,old,stamp=-2000,skill=1,unit=null,order=null,hover=null,auto=false,speed=1,next=0,audio,sound=false,toastId
+let online=false,seat='',gen=0,waiting=false,ready=false,busy=false,deadline=0
+function toast(text){$('message').textContent=text;clearTimeout(toastId);toastId=setTimeout(()=>$('message').textContent='',2300)}
+function tone(freq){
+ if(!sound)return
+ const osc=audio.createOscillator(),gain=audio.createGain()
+ osc.type='triangle';osc.frequency.value=freq;osc.connect(gain);gain.connect(audio.destination)
+ gain.gain.setValueAtTime(.13,audio.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.3);osc.start();osc.stop(audio.currentTime+.31)
+}
+$('sound').onclick=()=>{audio??=new AudioContext();audio.resume();sound=!sound;$('sound').textContent='音效 '+(sound?'开':'关');tone(560)}
+const names=[['行军','治愈药水','庇护之光','黎明净化'],['行军','感染药水','腐生护盾','瘟疫之潮']]
+function skills(){
+ $('skills').replaceChildren()
+ for(let k=0;k<4;k++){
+  let b=document.createElement('button')
+  b.className='skill';b.innerHTML='<canvas></canvas><span>'+names[s][k]+'<small>'+['单体 · 指定目的地','转化 · 半径 2 格','保护 · 持续 3 轮','转化 · 半径 3 格'][k]+'</small></span><b>'+(k?'◆'+C.prices[k]:'免费')+'</b>'
+  TownArt.icon(b.firstChild,[k,s])
+  b.onclick=()=>{skill=k;order=null;unit=null;update()}
+  $('skills').append(b)
+ }
+}
+function update(){
+ let [h,z]=C.score(g)
+ $('day').textContent=String(Math.min(100,g.day+Number(!g.end))).padStart(2,'0')
+ $('h').textContent=h;$('z').textContent=z;$('ratio').style.width=100*h/(h+z||1)+'%'
+ $('knights').textContent=C.counts(g)[3];$('rest').textContent=g.units.filter(u=>u.rest).length
+ $('side').textContent=s?'丧尸阵营':'人类阵营';$('side').style.color=s?'#b9ed7a':'#8ce4ff'
+ $('power').textContent=g.energy[s]+' / 60';$('fill').style.width=100*g.energy[s]/60+'%'
+ const locked=g.end||waiting||ready||busy
+ Array.from($('skills').children).forEach((b,i)=>{b.classList.toggle('active',skill===i);b.disabled=locked||C.prices[i]>g.energy[s]})
+ $('hint').textContent=g.end?'对局已结束。':waiting?'等待另一台电脑加入房间。':ready?'指令已提交，等待对方。':order?'目标 ('+(order.x+1)+', '+(order.y+1)+') · 再点同一格取消':skill?'点击地图预览范围，再确认施放。':unit==null?'点选己方角色，再点击目的地。':'点击空地，角色会逐轮向目标移动。'
+ $('go').textContent=g.end?'对局结束':ready?'已提交':order?'执行 · '+names[s][order.k]:'跳过并蓄能'
+ $('go').disabled=locked;$('auto').disabled=$('speed').disabled=online||g.end
+ $('auto').textContent=auto?'Ⅱ 暂停演变':'▷ 自动演变'
+ $('speed').textContent=speed+'× 速度'
+ $('mode').disabled=online||busy;$('reset').textContent=online?'退出房间':'新对局'
+ $('reset').disabled=busy
+ const [a,b,c,d]=g.summary
+ $('log').textContent=g.day?'第 '+g.day+' 天　治愈 '+a+'　感染 '+b+'　进化 '+c+'　斩杀 '+d:'镇上的灯亮了，守住最后的街区。'
+}
+function accept(state){
+ old=new Map(g.units.map(u=>[u.id,u]));stamp=performance.now();g=state
+ if(g.last?.some(m=>m.k)){tone(780);setTimeout(()=>tone(300),270)}
+ if(g.summary[2])setTimeout(()=>tone(970),600)
+ if(g.day%10===0&&!g.end)toast('第 '+g.day+' 天 · 双方援军抵达')
+ order=null;unit=null;hover=null
+ if(C.prices[skill]>g.energy[s])skill=g.energy[s]>=15?1:0
+ if(g.end){
+  auto=false;let [h,z]=C.score(g)
+  $('winner').textContent=h===z?'双方平局':h>z?'人类守住了暮色镇':'丧尸占领了暮色镇'
+  $('final').textContent='第 '+g.day+' 天结束 · 人类 '+h+'（含勇士 '+C.counts(g)[3]+'） · 丧尸 '+z
+  $('again').textContent=online?'离开房间':'再来一局'
+  setTimeout(()=>{if(g===state&&!$('result').open)$('result').showModal()},950)
+ }
+ update()
+}
+function turn(){
+ if(g.end||busy||waiting||ready)return
+ if(online)return request('play')
+ const moves=[];moves[s]=order||C.skip();moves[1-s]=C.ai(g,1-s)
+ let state=JSON.parse(JSON.stringify(g));C.advance(state,moves);accept(state)
+ next=performance.now()+3600/speed
+}
+function point(e){
+ let r=map.getBoundingClientRect()
+ return {x:Math.floor((e.clientX-r.left)*C.W/r.width),y:Math.floor((e.clientY-r.top)*C.H/r.height)}
+}
+map.onpointermove=e=>{if(e.pointerType==='mouse')hover=point(e)}
+map.onpointerleave=()=>hover=null
+map.onclick=e=>{
+ if(g.end||ready||waiting||busy)return
+ const p=point(e)
+ if(!C.valid(p.x,p.y))return
+ if(order&&order.x===p.x&&order.y===p.y){order=null;unit=null;hover=null;update();return}
+ if(!skill){
+  let u=g.units.find(u=>u.x===p.x&&u.y===p.y)
+  if(u&&C.side(u)===s){unit=unit===u.id?null:u.id;order=null;update();return}
+  if(unit==null)return toast('先点选己方角色')
+  if(C.house(p.x,p.y)||u)return toast('请选择空地')
+ }
+ order={...p,k:skill,id:skill?null:unit};tone(450);update()
+}
+$('go').onclick=turn
+$('auto').onclick=()=>{auto=!auto;next=performance.now()+3600/speed;update()}
+$('speed').onclick=()=>{speed=speed===1?2:speed===2?4:1;next=performance.now()+3600/speed;update()}
+$('rules').onclick=()=>{auto=false;update();$('help').showModal()}
+function fresh(team=0){
+ online=ready=waiting=auto=false;g=C.create(1+Math.floor(Math.random()*2000000));old=null;s=team;skill=1;unit=order=hover=null;stamp=-2000
+ $('mode').value=s;$('message').textContent='';skills();update()
+}
+async function reset(){
+ if(busy)return
+ if(online){if(!await request('leave'))return}
+ fresh(s)
+}
+$('reset').onclick=reset
+$('again').onclick=()=>{$('result').close();reset()}
+$('mode').onchange=()=>{
+ let mode=+$('mode').value
+ if(mode!==2)return fresh(mode)
+ auto=false;update()
+ const local=location.protocol==='file:'
+ $('joinText').textContent=local?'双人模式需要房主运行目录中的 start.cmd，双方打开终端显示的局域网网址。':'房主创建，人类与丧尸各占一个席位。每轮 15 秒，双方确认后立即结算。'
+ $('host').disabled=$('guest').disabled=local
+ $('lan').showModal()
+}
+$('lan').onclose=()=>{if(!online)$('mode').value=s}
+$('back').onclick=()=>$('lan').close()
+async function request(op){
+ if(busy)return false
+ const poll=op==='state'
+ if(!poll){busy=true;update()}
+ const id=++gen
+ try{
+  if(!seat){seat=sessionStorage.fogSeat||=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('')}
+  let response=await fetch('/room',{method:'POST',headers:{'Content-Type':'application/json','X-Town':'1'},body:JSON.stringify({seat,op,day:g.day,order:order||C.skip()}),signal:AbortSignal.timeout(5000)})
+  let r=await response.json()
+  if(id!==gen)return false
+  if(r.error){if(r.gone)fresh(s);if($('lan').open)$('joinText').textContent=r.error;else toast(r.error);return false}
+  if(op==='leave')return true
+  if(!online){
+   online=true;$('lan').close();$('mode').value=2;s=r.s;skill=1;unit=order=hover=null;old=null;g=r.g;skills()
+  }
+  waiting=r.waiting;ready=r.ready;deadline=performance.now()+r.ms
+  if(g.day!==r.g.day)accept(r.g)
+  update();return true
+ }catch{
+  if($('lan').open)$('joinText').textContent='连接失败，请确认已启动新版 Node 服务。'
+  else if(op==='leave'){fresh(s);toast('本机已退出，服务器暂时不可达')}
+  else toast('网络连接中断，正在重试')
+  return false
+ }finally{if(!poll){busy=false;update()}}
+}
+$('host').onclick=()=>request('host');$('guest').onclick=()=>request('join')
+let polling=false
+setInterval(async()=>{
+ if(!online||busy||g.end||polling)return
+ polling=true
+ try{await request('state')}finally{polling=false}
+},550)
+let lastDraw=0
+function frame(t){
+ if(auto&&t>=next)turn()
+ if(t-lastDraw>32){
+  lastDraw=t
+  $('timer').textContent=(online&&!waiting&&!g.end||auto)?Math.max(0,Math.ceil(((online?deadline:next)-t)/1000))+' s · 100 天':'共 100 天'
+  TownArt.draw(g,old,t-stamp,t,s,order,hover,skill,unit)
+ }
+ requestAnimationFrame(frame)
+}
+skills();update();requestAnimationFrame(frame)
+})()
+
+</script>
+</html>
