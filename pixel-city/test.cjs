@@ -2,6 +2,9 @@ const assert=require('node:assert/strict'),C=require('./game.js')
 const {spawn}=require('node:child_process')
 const {once}=require('node:events')
 const skip=C.skip()
+// 地图点击时客户端需要用导出的 valid 判断目标是否越界。
+assert(C.valid(0,0)&&C.valid(C.W-1,C.H-1))
+assert(!C.valid(C.W,0)&&!C.valid(0,-1)&&!C.valid(0.5,1))
 function battle(...units){
  let g=C.create()
  g.units=units.map(([x,y,kind],id)=>({id,x,y,kind,rest:0,guard:0,goal:null}))
