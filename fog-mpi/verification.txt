@@ -1,0 +1,5 @@
+1 immediate 100 days, median ms 230.85272 final [ 0, 96 ]
+4 overlap 100 days, median ms 50.852482 final [ 0, 96 ]
+4 immediate 100 days, median ms 52.991175 final [ 0, 96 ]
+2 overlap 100 days, median ms 119.25107 final [ 0, 96 ]
+PASS: all 100 snapshots match the one-rank reference
